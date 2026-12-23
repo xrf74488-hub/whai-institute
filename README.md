@@ -1,12 +1,12 @@
-# 红枫校园模拟器 · 文华学院
+# WHAI Institute
 
-三人接力共用仓库。`index.html` 是当前成品 v46（雪天红枫、九号 Mz、乐跑、食堂室内、游戏手机），GitHub Pages 开启后点开即玩。
+Wenhua AI Institute — three-person relay repository. `index.html` is the current build v46 (snow red maples, Ninebot Mz, fun run, canteen interiors, in-game phone), playable via GitHub Pages.
 
-## 接力规则
-1. 跑之前先 pull 最新版，谁跑谁在群里说一声，避免撞车。
-2. 一次一单：任务单写死目标/只改哪/禁止动什么/验收，见 `docs/任务单-v47.md`。
-3. 跑完 push 新版 + 验收报告，群里报版本号。
-4. 素材、规划、验收都放 `docs/`，不只存本地。
+## Relay rules
+1. Pull latest before running; announce in the group to avoid collisions.
+2. One order at a time: fixed task sheet, see `docs/任务单-v47.md`.
+3. Push new build + acceptance report, report version in group.
+4. Materials, plans, acceptance in `docs/`.
 
-## 当前待跑
-v47：九号仪表实时刷新、极速 80 码、去档位纯轮盘、勤仁坡植被校准。
+## Pending
+v47: Ninebot dashboard live refresh, 80 km/h, pure wheel control, Qinren Slope vegetation.
