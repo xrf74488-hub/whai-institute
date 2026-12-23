@@ -1,7 +1,9 @@
-# Materials
+# materials 图片素材
 
-- [plan-gallery.html](plan-gallery.html) — 平面图
-- [buildings-gallery.html](buildings-gallery.html) — 七栋主建筑
-- [campus-gallery.html](campus-gallery.html) — 校园截图/航拍拼图/验收图
+压缩参考图（宽 ≤1100px）嵌入 HTML，浏览器打开即看；原图在本地素材库。
 
-压缩参考图嵌入 HTML，原图本地保存；旧版 html 与日志未上传。
+| 文件 | 内容 |
+|---|---|
+| `plan-gallery.html` | 平面图 8 张：官方平面图 image3/image4、平面图-中部、平面图-图例、平面图-西北、平面图-南部、地图边界截图、俯视数据图 |
+| `buildings-gallery.html` | 七栋主建筑 3D 预览 10 张：00-总览、01-图书馆、01-图书馆-正立面、01-图书馆-俯视、02-笃志楼、03-博学楼、04-艺术楼、05-体育馆、06-工程实训楼、07-行政楼 |
+| `campus-gallery.html` | 校园截图 24 张：V4 现状截图（总览/北门双湖/图书馆枫道/教学区/宿舍食堂/体育场/西南枫林/夜图书馆/文景园/体育馆艺术楼/手机横屏）、航拍逐帧拼图 8 张、v45 验收 P0/P1/P2、v46 验收汇总/核验细节 |
