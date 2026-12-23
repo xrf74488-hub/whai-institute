@@ -63,8 +63,9 @@ whai-institute/
 | `research-layout.md` | 校园总体布局与地图调研 |
 | `research-buildings.md` | 主要建筑外观调研 |
 | `research-terrain.md` | 地形、植被、水体、道路调研 |
-| `素材索引.md` | materials/ 三个画廊各有什么图 |
+| `素材索引.md` | materials/ 各画廊与实景定位记录索引 |
 | `红枫项目转移账号-安装清单.md` | 换账号/换电脑要装什么：uv、Blender、blender-mcp、Node、Sculta 及地址 |
+| `素材更新-20261223-精渲与实拍补库.md` | 2026-12-23 晚新增精渲、新版模型预览、实景照片与平面图定位记录的来源与口径 |
 
 ## materials/ 每个文件是什么
 
@@ -76,8 +77,17 @@ whai-institute/
 | `buildings-gallery.html` | 七栋主建筑 3D 预览（10 张）：总览、图书馆（正立面/俯视）、笃志楼、博学楼、艺术楼、体育馆、工程实训楼、行政楼 |
 | `campus-gallery.html` | 校园截图与验收图（24 张）：V4 现状截图 11 张、航拍逐帧拼图 8 张、v45/v46 验收图 5 张 |
 | `README.md` | materials 目录说明 |
+| `final-renders-gallery.html` | **新增** 精细化渲染 15 个场景：首批七栋主建筑 + 08–15 续编八组精渲（每张原图2560×1440，压缩参考图） |
+| `model-detail-gallery.html` | **新增** 主建筑模型细节预览 15 张：整体、近景、图书馆侧墙 |
+| `photo-buildings-gallery.html` | **新增** 七栋主要建筑实景照片 22 张（多视角；官网原片+官方号体育馆补充） |
+| `other-buildings-gallery.html` | **新增** 校门与其他建筑续编 18 张（北门4/西南门2/风雨操场2/人文学部2/综合楼与文新园2/学术报告厅2/校训石3/学生公寓12栋1） |
+| `photo-location-index.csv` 等 | **新增** 实景图平面图定位记录：40张逐图编号表、对照说明、图例、官网34张对照 |
 
 在线看图（GitHub Pages）：
 - https://xrf74488-hub.github.io/whai-institute/materials/plan-gallery.html
 - https://xrf74488-hub.github.io/whai-institute/materials/buildings-gallery.html
 - https://xrf74488-hub.github.io/whai-institute/materials/campus-gallery.html
+- https://xrf74488-hub.github.io/whai-institute/materials/final-renders-gallery.html
+- https://xrf74488-hub.github.io/whai-institute/materials/model-detail-gallery.html
+- https://xrf74488-hub.github.io/whai-institute/materials/photo-buildings-gallery.html
+- https://xrf74488-hub.github.io/whai-institute/materials/other-buildings-gallery.html
