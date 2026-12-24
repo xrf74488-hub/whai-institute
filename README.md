@@ -69,7 +69,7 @@ whai-institute/
 
 ## materials/ 每个文件是什么
 
-图片为宽 ≤1100px 压缩参考图嵌入 HTML（浏览器直接打开看图）；原图在本地素材库，未上传大文件。
+精渲影集内嵌第 16、17 景的高清 PNG 和实景对照照片，约 28 MB。其他画廊沿用宽度不超过 1100px 的压缩参考图。
 
 | 文件 | 是什么 |
 |---|---|
@@ -77,7 +77,7 @@ whai-institute/
 | `buildings-gallery.html` | 七栋主建筑 3D 预览（10 张）：总览、图书馆（正立面/俯视）、笃志楼、博学楼、艺术楼、体育馆、工程实训楼、行政楼 |
 | `campus-gallery.html` | 校园截图与验收图（24 张）：V4 现状截图 11 张、航拍逐帧拼图 8 张、v45/v46 验收图 5 张 |
 | `README.md` | materials 目录说明 |
-| `final-renders-gallery.html` | **新增** 精细化渲染 15 个场景：首批七栋主建筑 + 08–15 续编八组精渲（每张原图2560×1440，压缩参考图） |
+| `final-renders-gallery.html` | [17 景精渲与实景对照](https://xrf74488-hub.github.io/whai-institute/materials/final-renders-gallery.html) · 7 栋主建筑、8 组建筑与地标、红枫大道和室外篮球场。含 44 张实景参考照片，可放大或离线查看。 |
 | `model-detail-gallery.html` | **新增** 主建筑模型细节预览 15 张：整体、近景、图书馆侧墙 |
 | `photo-buildings-gallery.html` | **新增** 七栋主要建筑实景照片 22 张（多视角；官网原片+官方号体育馆补充） |
 | `other-buildings-gallery.html` | **新增** 校门与其他建筑续编 18 张（北门4/西南门2/风雨操场2/人文学部2/综合楼与文新园2/学术报告厅2/校训石3/学生公寓12栋1） |
