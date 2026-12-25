@@ -1,0 +1,42 @@
+# MANIFEST 2026-12-25-ZRH
+
+| 文件 | 字节 | SHA-256 |
+|---|---:|---|
+| README.md | 3013 | 04bd26b9ccf389da6ce046290cd4f7d6750deedca074318eb912a0bcfc1832d7 |
+| docs/GPT任务单-这一版.md | 4870 | 3a5a23349ed495380875d04ee1974241055f8fa323e7c960d48d5c44c2b8e791 |
+| docs/V4开发计划-优化版.md | 8806 | 3cc1def020062c2bef9395850d4464b474f1f305400ffafbf7ab6a2d54466eeb |
+| docs/V4开发计划.md | 3421 | 98dd6546dfe64647dc240de69ffc05a2328b35d7c8851d0244b6f369050e14f4 |
+| docs/V4现状清单.md | 17133 | c09afb95c6c814c1dfb3f2421ca91e9a4b9f793732991459a338ec205e30a802 |
+| docs/codex-v44-report.txt | 2571 | 8e428084affa1c90d00a44cf47cc9016d52f4710f6ba607c7084a2f9f596f5d5 |
+| docs/codex-v45-report.txt | 1799 | 9fbe6badc83c3c5035b879f2b606dfcd6f0a7f650167e4f4b1e064589f4e394b |
+| docs/codex-v46-report.txt | 1922 | 091a28c1ea69b8480c2d749918df00a64d57dc91ed8b154ecfee0126e658724e |
+| docs/proactivity/hongfeng-v45-resume-brief.md | 1467 | 92e04ea680aa0139f6480f42a4fd7cbf417fbd1ceceb4472ed207ce3934d144e |
+| docs/proactivity/借GPT建模第一单-防烧额度.md | 2135 | 1d9dbed29e402ad36a639c844c704fbab9386dd29652aa4b7f0eb3c4e636d758 |
+| docs/proactivity/发布包.md | 1575 | cdfc97ecbaecb9aee0287b5614f3c6dab399264653f85f284a865f900effb143 |
+| docs/proactivity/红枫地形拍照校准清单.md | 3073 | d83e076d5a415106a7636be0c172a3b7c47837d9b9328e8d5a1c9d1540c4a4e9 |
+| docs/proactivity/红枫校园模拟器-分镜脚本.md | 1374 | 7c4b5163ed316fe6b10604a39dd03b25f612566feeaf4b26450fb539a309514f |
+| docs/proactivity/红枫项目转移账号-安装清单.md | 2165 | 849c014366cf36c69f8d50b34402adb5addf58f6ed50e09b6459278275141093 |
+| docs/proactivity/解说视频-v47-脚本分镜.md | 7993 | 90a9708982a0f65888ac00244a2fe67d420acb4881a49d2d4d63205da488c078 |
+| docs/research-buildings.md | 11773 | 2cf26ec88bbe929920b924c75b0385dfe84ad0dc738a95fe03e0cf57dffc3524 |
+| docs/research-layout.md | 24614 | 8ae16e4082160a07a430e3409ef82611de120a50030b6c262b826b15f21d9252 |
+| docs/research-terrain.md | 30205 | 43a3f7e7105881df8f5d979a73d30179e47faf3f9d058ee5bd6461a52fc5a700 |
+| docs/任务单-v46.md | 4760 | 679f720ea3afeb8a655a5bf143648abfcfedad20340aef6e48209be1f429084b |
+| docs/任务单-v47-全量-九号建模勤仁坡篮球场.md | 14034 | 9e115b0069ec1e796ac73bb7313bda89f42bf30dfa7340f96f620e72d7951c57 |
+| docs/任务单-v47.md | 3559 | 4e786f1596b0d530ac782bf214dd2c622e0fec5168551265d6e66d694d38d2fa |
+| docs/任务单-剩余规划全量.md | 7773 | 0fd935731c98a8fd2ec9132665603dcee5f54c7173c5f7f6eebcf6f16b4d94d5 |
+| docs/全流程总结-从接入Codex开始.md | 31247 | 49665920bee33d4165195a614bd80d11196af78858dae73bb16956658207a144 |
+| docs/同步数据包-对话总结.md | 1734 | 934f728d8595caea84b427a356139ef6032c2bec2d1cce0bc1ca78746e1a8009 |
+| docs/完整规划-剩余版.md | 9887 | 3f213d3f50d5e2a6a631fb43c961cfb3a89b081c834e3c1377911abe60a67e58 |
+| docs/网上补素材与一次喂齐包-v45v46.md | 5866 | 789a1d0b5ad5be9031ad9122fea6040a9b1d1dc90a3287db1a791cb9e2d659bb |
+| docs/还原资料包.md | 11802 | d0b6c993028fd1822ab66a6da186e6b1dec6aa57b6c482c1191c687c2f8ce97e |
+| docs/验收-v45.md | 5917 | 05f7fcb8d46013e434e1a3ffa8eacca535ce295f7c233403607a4dee09187d77 |
+| docs/验收-v46.md | 9571 | 7e3e8634895c3b04fc8803adb6acae6a3c476e754e1757441a13360b08dda97f |
+| docs/验收-v47.md | 2873 | 2aec4ad100eb93721a2174dd713617f9e8b8826bc1e11c00ad8f0f0c42ea917c |
+| versions/index-v41.html | 1912763 | deba441968b3b9b77d1510401142c157ab6ca525d8533d6a793266d48985b415 |
+| versions/index-v42.html | 1960669 | f3ea8db3fa8481783eaae25377dc482ca7e74c0bb2dfd05b79182f845b704088 |
+| versions/index-v43.html | 1967655 | 2bc4271940ee100f13d366a4231aabab8021d4d0af4e256b50ef65cdea95d592 |
+| versions/index-v44.html | 1943048 | eb56ca3ad698a9fa3a343581f14d9da975cd1193a550790b591346d2da5c320d |
+| versions/index-v45.html | 1994072 | 213a264f0bfbf0b344250d36ae66de19b535d77b74de94c144c73ca774a104ae |
+| versions/index-v46.html | 2053209 | f043127afa92d45a039d08add0c38163303f2250ecee4f18f709c53e0d522ef7 |
+| versions/index-v47.html | 2114997 | b1161438676ae457b74dfce8fd823f598218f1c75559f769c47955057945045c |
+| versions/v3.html | 100665 | e80b54a8282e63006be5d67fb8d0339d3d89f5cbb5c4d323bff3ff3950fda668 |
