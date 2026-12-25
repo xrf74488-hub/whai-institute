@@ -537,6 +537,21 @@ addEventListener("keydown", e => {
 const SHARED_URL = "https://api.restful-api.dev/objects/ff808181a2289a8e01a2adb2c99b7930";
 const SHARED_NAME = "christmas-zrh-8e67c8a0583f";
 let shared = { wishes: [], messages: [] };
+/* ---------- 内容过滤：提交拦截 + 显示隐藏（防绕过直接写云端） ---------- */
+const BLOCKED = ["萝莉","幼女","未成年","色情","裸聊","约炮","嫖","赌博","博彩","代刷","刷单","兼职赚钱","加微信","加qq","私聊赚钱","炸死","杀人","自杀","毒品","枪支","傻逼","煞笔","操你","草泥马","妈的逼","fuck","shit","bitch","porn","sex"];
+function isBad(text){
+  const t = String(text||"").toLowerCase().replace(/[\s\p{P}\p{S}]/gu,"");
+  if(/https?|www\.|\.com|\.cn|\.top|\.xyz/.test(String(text||"").toLowerCase())) return true;
+  if(/(1[3-9]\d{9})/.test(t)) return true;               // 手机号
+  return BLOCKED.some(w => t.includes(w));
+}
+let lastPostAt = 0;
+function checkPost(text){
+  if(isBad(text)){ alert("这句话里有不适合挂出来的内容，换一句温暖的吧。"); return false; }
+  if(Date.now() - lastPostAt < 15000){ alert("发得太快啦，等十几秒再发。"); return false; }
+  return true;
+}
+
 async function fetchShared(){
   const r = await fetch(SHARED_URL, {cache:"no-store"});
   if(!r.ok) throw new Error(r.status);
@@ -577,15 +592,15 @@ function hangWish(text, i){
 }
 function renderWishes(){
   stage.querySelectorAll(".wish-tag").forEach(t => t.remove());
-  shared.wishes.slice(-8).forEach((t, i) => hangWish(t, i));
+  shared.wishes.filter(t=>!isBad(t)).slice(-8).forEach((t, i) => hangWish(t, i));
 }
 let wishBusy = false;
 async function addWish(){
   const text = $("wishInput").value.trim();
-  if(!text || wishBusy) return;
+  if(!text || wishBusy || !checkPost(text)) return;
   wishBusy = true; $("wishBtn").textContent = "挂着呢…";
   try {
-    await pushShared(d => d.wishes.push(text));
+    await pushShared(d => d.wishes.push(text)); lastPostAt = Date.now();
     $("wishInput").value = ""; starFall();
   } catch { alert("云端没连上，愿望没挂成功，稍后再试一次。"); }
   wishBusy = false; $("wishBtn").textContent = "挂上去";
@@ -625,7 +640,7 @@ $("drawBtn").addEventListener("click", () => {
 const wall = $("wall");
 function renderWall(){
   wall.innerHTML = "";
-  for(const m of shared.messages.slice(-12).reverse()){
+  for(const m of shared.messages.filter(m=>!isBad(m.name)&&!isBad(m.text)).slice(-12).reverse()){
     const note = document.createElement("div");
     note.className = "note";
     const b = document.createElement("b"); b.textContent = m.name || "匿名";
@@ -637,11 +652,11 @@ function renderWall(){
 let msgBusy = false;
 $("msgBtn").addEventListener("click", async () => {
   const text = $("msgText").value.trim();
-  if(!text || msgBusy) return;
+  if(!text || msgBusy || !checkPost(($("msgName").value||"")+" "+text)) return;
   const name = $("msgName").value.trim() || "匿名";
   msgBusy = true; $("msgBtn").textContent = "贴着呢…";
   try {
-    await pushShared(d => d.messages.push({name, text}));
+    await pushShared(d => d.messages.push({name, text})); lastPostAt = Date.now();
     $("msgText").value = ""; starFall();
   } catch { alert("云端没连上，留言没贴成功，稍后再试一次。"); }
   msgBusy = false; $("msgBtn").textContent = "贴到墙上";
