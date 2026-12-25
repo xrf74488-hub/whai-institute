@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1020">
+<title>圣诞快乐</title>
+<!--
+  单文件圣诞网页：直接双击打开即可，无需安装任何东西，也不需要联网。
+  音乐：《Last Christmas》副歌旋律，由 WebAudio 合成八音盒音色播放；
+  进入页面自动尝试播放，被浏览器拦截时会在第一次触碰后播放。
+  愿望和留言保存在共享云端，所有打开链接的人都能看到；上传的照片只保存在访问者自己的设备上。
+-->
+<style>
+/* ===== 主题变量：夜晚（默认）/ 白天 ===== */
+:root{
+  --bg1:#0b1020; --bg2:#182444; --ink:#f7f0df; --muted:#cfc6ae;
+  --card:rgba(255,248,232,.08); --line:rgba(255,248,232,.18);
+  --red:#c94f42; --green:#7fae8a; --gold:#e9c883; --btn:#a83c31;
+  --ease:cubic-bezier(.22,.8,.3,1);
+}
+body.day{
+  --bg1:#cfe4f2; --bg2:#f6ecd7; --ink:#33402f; --muted:#5d6a58;
+  --card:rgba(255,255,255,.55); --line:rgba(90,110,80,.25);
+  --red:#b8433a; --green:#4e7d5b; --gold:#b8862f; --btn:#b8433a;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+body{
+  font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  background:linear-gradient(var(--bg1),var(--bg2));color:var(--ink);
+  min-height:100dvh;overflow-x:hidden;text-align:center;
+  transition:color .8s;
+}
+#snow,#fireworks{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+#snow{z-index:1}#fireworks{z-index:40}
+main{
+  max-width:680px;margin:auto;
+  padding:26px 16px calc(48px + env(safe-area-inset-bottom));
+  position:relative;z-index:2;
+}
+
+/* ===== 顶部工具按钮 ===== */
+.tools{position:fixed;top:calc(12px + env(safe-area-inset-top));right:12px;z-index:50;display:flex;gap:8px}
+.tools button{
+  width:44px;height:44px;border-radius:50%;border:1px solid var(--line);
+  background:var(--card);color:var(--ink);font-size:19px;cursor:pointer;
+  backdrop-filter:blur(6px);
+  transition:transform .15s ease,filter .2s ease,background .8s,color .8s;
+}
+.tools button:hover{filter:brightness(1.18)}
+.tools button:active{transform:scale(.94)}
+
+/* ===== 标题与倒计时 ===== */
+h1{
+  font-size:clamp(40px,11vw,60px);letter-spacing:.14em;text-indent:.14em;margin-top:18px;
+  background:linear-gradient(100deg,#f7f0df,#e9c883,#e08a7e);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 2px 18px rgba(233,200,131,.22));
+}
+body.day h1{background:linear-gradient(100deg,#8a4b2a,#b8433a,#4e7d5b);
+  -webkit-background-clip:text;background-clip:text}
+.blessing{margin-top:10px;font-size:15px;line-height:1.9;color:var(--muted)}
+.countdown{
+  display:inline-flex;gap:8px;margin-top:18px;flex-wrap:wrap;justify-content:center;
+}
+.countdown .cell{
+  min-width:62px;padding:9px 6px;border:1px solid var(--line);border-radius:14px;
+  background:var(--card);
+}
+.countdown b{display:block;font-size:24px;font-variant-numeric:tabular-nums}
+.countdown span{font-size:12px;color:var(--muted)}
+.count-label{margin-top:8px;font-size:13px;color:var(--muted)}
+
+/* ===== 圣诞树舞台 ===== */
+.stage{position:relative;width:min(88vw,380px);margin:10px auto 0}
+.tree{width:100%;display:block}
+.bulb{animation:glow 3.6s ease-in-out infinite}
+.bulb.d1{animation-delay:1.2s}.bulb.d2{animation-delay:2.1s}
+@keyframes glow{0%,100%{opacity:.45}50%{opacity:1}}
+.star-top{animation:glow 3s ease-in-out infinite;transform-origin:190px 42px}
+.gift{cursor:pointer;transition:transform .25s var(--ease)}
+.gift:hover{transform:translateY(-3px)}
+.gift .lid{
+  transition:transform .5s var(--ease);
+  transform-box:fill-box;transform-origin:center;   /* 以盒盖自身中心开合 */
+}
+.gift.open .lid{transform:translateY(-16px) rotate(-14deg)}
+.hint{font-size:13px;color:var(--muted);margin-top:4px}
+
+/* 愿望小牌：漂浮在树旁 */
+.wish-tag{
+  position:absolute;max-width:118px;padding:6px 10px;border-radius:999px;
+  background:rgba(247,240,223,.92);color:#5a4632;font-size:12px;line-height:1.5;
+  box-shadow:0 4px 14px rgba(0,0,0,.25);word-break:break-all;
+  animation:floaty 4.5s ease-in-out infinite;z-index:3;
+}
+@keyframes floaty{
+  0%,100%{transform:rotate(var(--tilt,0deg)) translateY(0)}
+  50%{transform:rotate(var(--tilt,0deg)) translateY(-8px)}
+}
+
+/* ===== 通用卡片与表单 ===== */
+section{
+  margin:26px auto 0;padding:20px 16px;border:1px solid var(--line);
+  border-radius:20px;background:var(--card);text-align:left;
+}
+section h2{font-size:18px;letter-spacing:.08em;margin-bottom:6px;text-align:center}
+section p.sub{font-size:13px;color:var(--muted);text-align:center;margin-bottom:14px;line-height:1.7}
+.row{display:flex;gap:8px}
+input[type=text],textarea{
+  flex:1;min-width:0;padding:12px 14px;border-radius:12px;border:1px solid var(--line);
+  background:rgba(255,255,255,.9);color:#3a3226;font-size:15px;font-family:inherit;
+  transition:border-color .2s,box-shadow .2s;
+}
+textarea{resize:vertical;min-height:64px;width:100%}
+input[type=text]:focus,textarea:focus{
+  outline:none;border-color:var(--gold);box-shadow:0 0 0 3px rgba(233,200,131,.25);
+}
+.btn{
+  padding:12px 18px;border:none;border-radius:12px;background:var(--btn);color:#fff7e8;
+  font-size:15px;cursor:pointer;font-family:inherit;white-space:nowrap;
+  box-shadow:0 4px 14px rgba(168,60,49,.25);
+  transition:transform .15s ease,filter .2s ease,box-shadow .3s ease;
+}
+.btn:hover{filter:brightness(1.08);box-shadow:0 6px 18px rgba(168,60,49,.32)}
+.btn:active{transform:scale(.96)}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--ink);box-shadow:none}
+.btn.ghost:hover{background:rgba(255,248,232,.08);filter:none}
+body.day .btn.ghost:hover{background:rgba(255,255,255,.5)}
+
+/* ===== 抽奖 ===== */
+.draw-box{text-align:center}
+.draw-result{
+  min-height:56px;display:flex;align-items:center;justify-content:center;
+  font-size:20px;line-height:1.6;padding:10px 6px;color:var(--gold);
+}
+body.day .draw-result{color:var(--red)}
+
+/* ===== 留言墙 ===== */
+.wall{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+.note{
+  padding:12px;border-radius:6px 14px 14px 14px;font-size:14px;line-height:1.7;
+  color:#4a3d2c;word-break:break-all;box-shadow:0 4px 12px rgba(0,0,0,.18);
+}
+.note b{display:block;font-size:12px;opacity:.65;margin-bottom:4px}
+.note:nth-child(4n+1){background:#f7ead2;transform:rotate(-1.2deg)}
+.note:nth-child(4n+2){background:#e6efdd;transform:rotate(1deg)}
+.note:nth-child(4n+3){background:#f6ddd6;transform:rotate(.8deg)}
+.note:nth-child(4n+4){background:#e3e9f2;transform:rotate(-.8deg)}
+.wall-form{display:grid;gap:8px}
+
+/* ===== 照片墙 ===== */
+.photos{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.photo{
+  aspect-ratio:1;border-radius:14px;overflow:hidden;cursor:pointer;position:relative;
+  border:3px solid rgba(255,248,232,.85);box-shadow:0 6px 16px rgba(0,0,0,.25);
+  transition:transform .25s var(--ease);
+}
+.photo:hover{transform:scale(1.03)}
+.photo img{width:100%;height:100%;object-fit:cover;display:block}
+.photo .scene{width:100%;height:100%;display:flex;align-items:center;justify-content:center;font-size:40px}
+.photo figcaption{
+  position:absolute;left:0;right:0;bottom:0;padding:14px 6px 6px;font-size:11px;color:#fff;
+  background:linear-gradient(transparent,rgba(0,0,0,.55));
+}
+.upload-label{display:block;margin-top:14px;text-align:center}
+.upload-label input{display:none}
+
+/* ===== 贺卡弹窗 / 照片大图 ===== */
+.mask{
+  position:fixed;inset:0;z-index:60;display:none;align-items:center;justify-content:center;
+  background:rgba(5,8,18,.62);padding:20px;
+}
+.mask.show{display:flex;animation:maskIn .3s ease both}
+.mask.closing{display:flex;animation:maskOut .26s ease both}
+.mask.show .card{animation:pop .45s var(--ease) both}
+.mask.closing .card{animation:popOut .26s ease both}
+@keyframes maskIn{from{opacity:0}}
+@keyframes maskOut{to{opacity:0}}
+@keyframes pop{from{transform:scale(.92) translateY(14px);opacity:0}}
+@keyframes popOut{to{transform:scale(.96) translateY(6px);opacity:0}}
+.card{
+  max-width:420px;width:100%;padding:34px 26px 26px;border-radius:22px;text-align:center;
+  background:linear-gradient(#fff8ea,#f6e7cd);color:#5a4632;
+  box-shadow:0 24px 60px rgba(0,0,0,.45);
+  max-height:86dvh;overflow:auto;
+}
+.card h3{font-size:26px;letter-spacing:.12em;color:#a83c31;margin-bottom:14px}
+.card p{line-height:2;font-size:15px}
+.card .btn{margin-top:20px}
+.card img.big{width:100%;border-radius:14px;display:block}
+.sparkle{
+  position:fixed;z-index:70;pointer-events:none;color:#ffe9a8;font-size:16px;
+  animation:fall linear forwards;text-shadow:0 0 8px #ffcf6e;
+}
+@keyframes fall{to{transform:translateY(46vh) rotate(160deg);opacity:0}}
+
+@media (max-width:480px){
+  .wall{grid-template-columns:1fr 1fr}
+  .countdown .cell{min-width:56px}
+  .wish-tag{max-width:96px}
+}
+@media (prefers-reduced-motion:reduce){
+  .bulb,.star-top,.wish-tag{animation:none}
+  .mask.show,.mask.closing,.mask .card{animation:none}
+  .gift,.gift .lid,.photo{transition:none}
+}
+</style>
+</head>
+<body>
+
+<canvas id="snow"></canvas>
+<canvas id="fireworks"></canvas>
+
+<!-- 右上角：音乐开关 / 昼夜切换 -->
+<div class="tools">
+  <button id="musicBtn" aria-label="音乐开关" title="音乐">♪</button>
+  <button id="themeBtn" aria-label="昼夜切换" title="昼夜切换">☀</button>
+</div>
+
+<main>
+  <h1>圣诞快乐</h1>
+  <p class="blessing">愿这个冬天，有人陪你看雪，<br>也有热气腾腾的好运气悄悄靠近。</p>
+
+  <!-- 倒计时 -->
+  <div class="countdown" aria-label="圣诞倒计时">
+    <div class="cell"><b id="cd-d">--</b><span>天</span></div>
+    <div class="cell"><b id="cd-h">--</b><span>时</span></div>
+    <div class="cell"><b id="cd-m">--</b><span>分</span></div>
+    <div class="cell"><b id="cd-s">--</b><span>秒</span></div>
+  </div>
+  <p class="count-label" id="countLabel">距离圣诞节还有</p>
+
+  <!-- 圣诞树 + 礼物盒 -->
+  <div class="stage" id="stage">
+    <svg class="tree" viewBox="0 0 380 430" role="img" aria-label="圣诞树">
+      <defs>
+        <!-- 树身三层：由浅到深的绿色渐变，做出层次 -->
+        <linearGradient id="leafA" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#5f9470"/><stop offset="1" stop-color="#3f6b4e"/>
+        </linearGradient>
+        <linearGradient id="leafB" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#548665"/><stop offset="1" stop-color="#365a40"/>
+        </linearGradient>
+        <linearGradient id="leafC" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stop-color="#4a7a5a"/><stop offset="1" stop-color="#2f4f39"/>
+        </linearGradient>
+        <!-- 树下暖色光晕 -->
+        <radialGradient id="groundGlow" cx="50%" cy="50%" r="50%">
+          <stop offset="0" stop-color="rgba(233,200,131,.38)"/>
+          <stop offset="1" stop-color="rgba(233,200,131,0)"/>
+        </radialGradient>
+      </defs>
+      <!-- 树顶星星 -->
+      <path class="star-top" d="M190 18l7 16 17 2-12 12 3 17-15-8-15 8 3-17-12-12 17-2z" fill="#f2cd7e"/>
+      <!-- 树身三层 -->
+      <path d="M190 52 L248 150 H132 Z" fill="url(#leafA)"/>
+      <path d="M190 118 L272 232 H108 Z" fill="url(#leafB)"/>
+      <path d="M190 192 L296 322 H84 Z" fill="url(#leafC)"/>
+      <!-- 枝梢积雪 -->
+      <g fill="rgba(247,240,223,.8)">
+        <ellipse cx="136" cy="148" rx="10" ry="3.5"/><ellipse cx="244" cy="148" rx="10" ry="3.5"/>
+        <ellipse cx="112" cy="230" rx="11" ry="3.5"/><ellipse cx="268" cy="230" rx="11" ry="3.5"/>
+        <ellipse cx="88" cy="320" rx="12" ry="3.5"/><ellipse cx="292" cy="320" rx="12" ry="3.5"/>
+      </g>
+      <!-- 地面光晕 / 树干 / 雪地 -->
+      <ellipse cx="190" cy="362" rx="175" ry="34" fill="url(#groundGlow)"/>
+      <rect x="178" y="322" width="24" height="34" rx="4" fill="#7a5236"/>
+      <ellipse cx="190" cy="368" rx="150" ry="20" fill="rgba(247,240,223,.9)"/>
+      <!-- 暖灯 -->
+      <g fill="#ffd98a">
+        <circle class="bulb" cx="190" cy="96" r="6"/>
+        <circle class="bulb d1" cx="162" cy="128" r="5"/>
+        <circle class="bulb d2" cx="220" cy="128" r="5"/>
+        <circle class="bulb d2" cx="150" cy="186" r="6"/>
+        <circle class="bulb" cx="196" cy="176" r="5"/>
+        <circle class="bulb d1" cx="238" cy="192" r="6"/>
+        <circle class="bulb d1" cx="128" cy="262" r="6"/>
+        <circle class="bulb d2" cx="178" cy="248" r="5"/>
+        <circle class="bulb" cx="228" cy="262" r="6"/>
+        <circle class="bulb d2" cx="262" cy="292" r="5"/>
+        <circle class="bulb d1" cx="150" cy="300" r="5"/>
+        <circle class="bulb" cx="205" cy="302" r="6"/>
+      </g>
+      <!-- 彩球 -->
+      <circle cx="176" cy="150" r="7" fill="#c94f42"/>
+      <circle cx="214" cy="222" r="7" fill="#c94f42"/>
+      <circle cx="156" cy="282" r="7" fill="#e9c883"/>
+      <!-- 礼物盒（可点击）：盒盖带蝴蝶结，随盖一起打开 -->
+      <g class="gift" data-gift="0">
+        <rect x="86" y="356" width="52" height="40" rx="5" fill="#7fae8a"/>
+        <rect x="86" y="356" width="52" height="9" rx="4" fill="rgba(255,255,255,.14)"/>
+        <rect x="107" y="356" width="9" height="40" fill="#f7f0df"/>
+        <g class="lid">
+          <rect x="82" y="346" width="60" height="14" rx="5" fill="#5d8a6a"/>
+          <rect x="107" y="346" width="9" height="14" fill="#f7f0df"/>
+          <ellipse cx="104" cy="343" rx="7" ry="3.5" transform="rotate(-28 104 343)" fill="#f7f0df"/>
+          <ellipse cx="119" cy="343" rx="7" ry="3.5" transform="rotate(28 119 343)" fill="#f7f0df"/>
+          <circle cx="111.5" cy="344" r="3" fill="#e9c883"/>
+        </g>
+      </g>
+      <g class="gift" data-gift="1">
+        <rect x="162" y="362" width="58" height="44" rx="5" fill="#c94f42"/>
+        <rect x="162" y="362" width="58" height="10" rx="4" fill="rgba(255,255,255,.14)"/>
+        <rect x="186" y="362" width="10" height="44" fill="#f2cd7e"/>
+        <g class="lid">
+          <rect x="157" y="351" width="68" height="15" rx="5" fill="#a83c31"/>
+          <rect x="186" y="351" width="10" height="15" fill="#f2cd7e"/>
+          <ellipse cx="183" cy="347" rx="8" ry="4" transform="rotate(-28 183 347)" fill="#f2cd7e"/>
+          <ellipse cx="199" cy="347" rx="8" ry="4" transform="rotate(28 199 347)" fill="#f2cd7e"/>
+          <circle cx="191" cy="348" r="3.2" fill="#c94f42"/>
+        </g>
+      </g>
+      <g class="gift" data-gift="2">
+        <rect x="244" y="356" width="52" height="40" rx="5" fill="#e9c883"/>
+        <rect x="244" y="356" width="52" height="9" rx="4" fill="rgba(255,255,255,.22)"/>
+        <rect x="265" y="356" width="9" height="40" fill="#c94f42"/>
+        <g class="lid">
+          <rect x="240" y="346" width="60" height="14" rx="5" fill="#d3ab5c"/>
+          <rect x="265" y="346" width="9" height="14" fill="#c94f42"/>
+          <ellipse cx="262" cy="343" rx="7" ry="3.5" transform="rotate(-28 262 343)" fill="#c94f42"/>
+          <ellipse cx="277" cy="343" rx="7" ry="3.5" transform="rotate(28 277 343)" fill="#c94f42"/>
+          <circle cx="269.5" cy="344" r="3" fill="#e9c883"/>
+        </g>
+      </g>
+    </svg>
+  </div>
+  <p class="hint">点一点树下的礼物，有惊喜</p>
+
+  <!-- 许愿 -->
+  <section>
+    <h2>挂一个愿望</h2>
+    <p class="sub">写下你的小愿望，它会漂浮挂在圣诞树旁边，所有人都能看到。</p>
+    <div class="row">
+      <input type="text" id="wishInput" maxlength="24" placeholder="比如：明年顺顺利利">
+      <button class="btn" id="wishBtn">挂上去</button>
+    </div>
+  </section>
+
+  <!-- 抽奖 -->
+  <section class="draw-box">
+    <h2>圣诞小抽奖</h2>
+    <p class="sub">抽一张属于你的圣诞好运签。</p>
+    <div class="draw-result" id="drawResult">好运正在打包中…</div>
+    <button class="btn" id="drawBtn">开始抽奖</button>
+  </section>
+
+  <!-- 留言墙 -->
+  <section>
+    <h2>留言墙</h2>
+    <p class="sub">留一句话给路过这里的人，留言保存在云端，所有人都能看到。</p>
+    <div class="wall-form">
+      <input type="text" id="msgName" maxlength="12" placeholder="你的名字（可以不填）">
+      <textarea id="msgText" maxlength="80" placeholder="写点温暖的话…"></textarea>
+      <button class="btn" id="msgBtn">贴到墙上</button>
+    </div>
+    <div class="wall" id="wall"></div>
+  </section>
+
+  <!-- 照片墙 -->
+  <section>
+    <h2>冬日照片墙</h2>
+    <p class="sub">点开可以看大图，也可以把你自己的照片贴上来。</p>
+    <div class="photos" id="photos">
+      <figure class="photo"><div class="scene" style="background:linear-gradient(#22335c,#7fae8a)">🎄</div><figcaption>圣诞树下</figcaption></figure>
+      <figure class="photo"><div class="scene" style="background:linear-gradient(#31456e,#c9d8e8)">❄️</div><figcaption>初雪</figcaption></figure>
+      <figure class="photo"><div class="scene" style="background:linear-gradient(#5c2e2a,#e9c883)">🕯️</div><figcaption>暖光</figcaption></figure>
+      <figure class="photo"><div class="scene" style="background:linear-gradient(#2c4a3a,#a8c8a0)">🦌</div><figcaption>麋鹿来信</figcaption></figure>
+      <figure class="photo"><div class="scene" style="background:linear-gradient(#402a4a,#e08a7e)">🌙</div><figcaption>平安夜</figcaption></figure>
+      <figure class="photo"><div class="scene" style="background:linear-gradient(#6e3a2a,#f2cd7e)">🎁</div><figcaption>礼物到了</figcaption></figure>
+    </div>
+    <label class="upload-label">
+      <span class="btn ghost">＋ 贴一张我的照片</span>
+      <input type="file" id="photoInput" accept="image/*" multiple>
+    </label>
+  </section>
+
+  <!-- 烟花 -->
+  <section class="draw-box">
+    <h2>放一朵烟花</h2>
+    <p class="sub">点一下，天空会开花。也可以直接点页面任意空白处。</p>
+    <button class="btn" id="fireBtn">放烟花</button>
+  </section>
+</main>
+
+<!-- 贺卡弹窗 -->
+<div class="mask" id="cardMask" role="dialog" aria-modal="true">
+  <div class="card">
+    <h3 id="cardTitle">圣诞快乐</h3>
+    <p id="cardText"></p>
+    <button class="btn" id="cardClose">收下祝福</button>
+  </div>
+</div>
+
+<!-- 照片大图弹窗 -->
+<div class="mask" id="photoMask" role="dialog" aria-modal="true">
+  <div class="card">
+    <div id="photoBig"></div>
+    <button class="btn" id="photoClose">关闭</button>
+  </div>
+</div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ---------- 弹窗：淡入 / 淡出 ---------- */
+function openMask(m){ clearTimeout(m._t); m.classList.remove("closing"); m.classList.add("show"); }
+function closeMask(m){
+  if(!m.classList.contains("show") || m.classList.contains("closing")) return;
+  m.classList.add("closing");
+  m._t = setTimeout(() => m.classList.remove("show","closing"), 260);
+}
+
+/* ---------- 雪花：最多 80 片，系统「减少动态效果」时整体停用 ---------- */
+const snowC = $("snow"), sctx = snowC.getContext("2d");
+let flakes = [], snowColor = "rgba(247,240,223,.85)";
+const snowDayColor = "rgba(96,120,150,.45)";   // 白天底色浅，换成淡蓝灰才看得见
+function sizeSnow(){
+  snowC.width = innerWidth; snowC.height = innerHeight;
+  const n = Math.min(80, Math.floor(innerWidth / 12));
+  flakes = Array.from({length:n}, () => ({
+    x: Math.random()*snowC.width, y: Math.random()*snowC.height,
+    r: 1 + Math.random()*2.4, v: .35 + Math.random()*.8,
+    sway: Math.random()*Math.PI*2, a: .45 + Math.random()*.5
+  }));
+}
+if(!reduced){
+  sizeSnow(); addEventListener("resize", sizeSnow);
+  (function snowLoop(){
+    sctx.clearRect(0,0,snowC.width,snowC.height);
+    sctx.fillStyle = snowColor;
+    for(const f of flakes){
+      f.y += f.v; f.sway += .008; f.x += Math.sin(f.sway)*.4;
+      if(f.y > snowC.height + 4){ f.y = -4; f.x = Math.random()*snowC.width; }
+      sctx.globalAlpha = f.a;                       // 每片透明度不同，有远近层次
+      sctx.beginPath(); sctx.arc(f.x, f.y, f.r, 0, 7); sctx.fill();
+    }
+    sctx.globalAlpha = 1;
+    requestAnimationFrame(snowLoop);
+  })();
+}
+
+/* ---------- 倒计时：到下一个 12 月 25 日 ---------- */
+const pad = n => String(n).padStart(2,"0");
+function tickCountdown(){
+  const now = new Date();
+  let target = new Date(now.getFullYear(), 11, 25);
+  const isToday = now.getMonth() === 11 && now.getDate() === 25;
+  if(now > new Date(now.getFullYear(), 11, 26)) target = new Date(now.getFullYear()+1, 11, 25);
+  let diff = Math.max(0, target - now);
+  const d = Math.floor(diff/864e5), h = Math.floor(diff/36e5)%24,
+        m = Math.floor(diff/6e4)%60, s = Math.floor(diff/1e3)%60;
+  $("cd-d").textContent = d; $("cd-h").textContent = pad(h);
+  $("cd-m").textContent = pad(m); $("cd-s").textContent = pad(s);
+  $("countLabel").textContent = isToday
+    ? "就是今天，圣诞快乐" : "距离圣诞节还有";
+}
+tickCountdown(); setInterval(tickCountdown, 1000);
+
+/* ---------- 烟花 ---------- */
+const fwC = $("fireworks"), fctx = fwC.getContext("2d");
+let sparks = [], fwRunning = false;
+function sizeFw(){ fwC.width = innerWidth; fwC.height = innerHeight; }
+sizeFw(); addEventListener("resize", sizeFw);
+function launchFirework(x, y){
+  if(reduced) return;
+  x = x ?? innerWidth*(.2 + Math.random()*.6);
+  y = y ?? innerHeight*(.15 + Math.random()*.35);
+  const hue = [8, 42, 130, 200, 330][Math.floor(Math.random()*5)];
+  for(let i=0;i<70;i++){
+    const a = Math.random()*Math.PI*2, sp = 1.2 + Math.random()*3.6;
+    sparks.push({x, y, vx:Math.cos(a)*sp, vy:Math.sin(a)*sp,
+      life:1, decay:.008 + Math.random()*.01, hue});
+  }
+  if(!fwRunning){ fwRunning = true; fwLoop(); }
+}
+function fwLoop(){
+  fctx.clearRect(0,0,fwC.width,fwC.height);
+  sparks = sparks.filter(p => p.life > 0);
+  for(const p of sparks){
+    p.x += p.vx; p.y += p.vy; p.vy += .035; p.vx *= .985; p.life -= p.decay;
+    fctx.fillStyle = `hsla(${p.hue},85%,72%,${Math.max(p.life,0)})`;
+    fctx.beginPath(); fctx.arc(p.x, p.y, 2.1, 0, 7); fctx.fill();
+  }
+  if(sparks.length){ requestAnimationFrame(fwLoop); }
+  else { fwRunning = false; fctx.clearRect(0,0,fwC.width,fwC.height); }
+}
+$("fireBtn").addEventListener("click", () => {
+  launchFirework(); setTimeout(launchFirework, 260); setTimeout(launchFirework, 520);
+});
+document.addEventListener("click", e => {
+  if(e.target.closest("button,input,textarea,section,.mask,.gift,.photo,a,label")) return;
+  launchFirework(e.clientX, e.clientY);
+});
+
+/* ---------- 星光飘落 ---------- */
+function starFall(){
+  if(reduced) return;
+  for(let i=0;i<26;i++){
+    const el = document.createElement("span");
+    el.className = "sparkle"; el.textContent = "✦";
+    el.style.left = (8 + Math.random()*84) + "vw";
+    el.style.top = (6 + Math.random()*22) + "vh";
+    el.style.animationDuration = (1.6 + Math.random()*1.6) + "s";
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 3400);
+  }
+}
+
+/* ---------- 礼物盒 → 贺卡：先开盖，再弹卡 ---------- */
+const cards = [
+  "圣诞快乐。\n今年的最后几天，\n愿温柔和好运都往你身边靠。",
+  "平安夜快乐。\n愿你想见的人就在身边，\n想做的事都有回音。",
+  "送你一颗星星。\n愿你许下的愿望，\n一个一个，慢慢亮起来。"
+];
+const cardMask = $("cardMask"), photoMask = $("photoMask");
+document.querySelectorAll(".gift").forEach(g => {
+  g.addEventListener("click", () => {
+    g.classList.add("open");
+    $("cardText").innerText = cards[Number(g.dataset.gift)] || cards[0];
+    setTimeout(() => { openMask(cardMask); starFall(); launchFirework(); }, 240);
+    setTimeout(() => g.classList.remove("open"), 1600);
+  });
+});
+$("cardClose").addEventListener("click", () => closeMask(cardMask));
+cardMask.addEventListener("click", e => { if(e.target === cardMask) closeMask(cardMask); });
+addEventListener("keydown", e => {
+  if(e.key === "Escape"){ closeMask(cardMask); closeMask(photoMask); }
+});
+
+/* ---------- 共享云端：愿望 + 留言，所有人可见 ----------
+   数据存在免费公开 JSON 服务的一个共享对象里（无需注册）。
+   注意：这是公开数据，任何人都能读写；服务会定期清理旧数据，
+   只适合节日小页面，不要往里面写隐私。 */
+const SHARED_URL = "https://api.restful-api.dev/objects/ff808181a2289a8e01a2adb2c99b7930";
+const SHARED_NAME = "christmas-zrh-8e67c8a0583f";
+let shared = { wishes: [], messages: [] };
+async function fetchShared(){
+  const r = await fetch(SHARED_URL, {cache:"no-store"});
+  if(!r.ok) throw new Error(r.status);
+  const d = (await r.json()).data || {};
+  return { wishes: Array.isArray(d.wishes)?d.wishes:[], messages: Array.isArray(d.messages)?d.messages:[] };
+}
+async function pushShared(mutator, retry=true){
+  try { return await pushSharedOnce(mutator); }
+  catch(e){ if(!retry) throw e; await new Promise(r=>setTimeout(r,900)); return pushShared(mutator,false); }
+}
+async function pushSharedOnce(mutator){
+  const latest = await fetchShared();          // 先拉最新，尽量不覆盖别人刚写的
+  mutator(latest);
+  latest.wishes = latest.wishes.slice(-30);
+  latest.messages = latest.messages.slice(-60);
+  const r = await fetch(SHARED_URL, {method:"PUT", headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({name: SHARED_NAME, data: latest})});
+  if(!r.ok) throw new Error(r.status);
+  shared = latest; renderShared();
+}
+async function loadShared(){
+  try { shared = await fetchShared(); renderShared(); }
+  catch { /* 云端暂时连不上时保留页面原样，下次轮询再试 */ }
+}
+function renderShared(){ renderWishes(); renderWall(); }
+
+/* ---------- 许愿：小牌左右交替，树上最多挂最近 8 个 ---------- */
+const stage = $("stage");
+function hangWish(text, i){
+  const tag = document.createElement("div");
+  tag.className = "wish-tag";
+  tag.textContent = text;               // textContent 防注入
+  tag.style.setProperty("--tilt", (Math.random()*6 - 3).toFixed(1) + "deg");
+  tag.style.top = (12 + (i % 4) * 17) + "%";
+  if(i % 2 === 0) tag.style.left = "-6%"; else tag.style.right = "-6%";
+  tag.style.animationDelay = (Math.random()*1.5) + "s";
+  stage.appendChild(tag);
+}
+function renderWishes(){
+  stage.querySelectorAll(".wish-tag").forEach(t => t.remove());
+  shared.wishes.slice(-8).forEach((t, i) => hangWish(t, i));
+}
+let wishBusy = false;
+async function addWish(){
+  const text = $("wishInput").value.trim();
+  if(!text || wishBusy) return;
+  wishBusy = true; $("wishBtn").textContent = "挂着呢…";
+  try {
+    await pushShared(d => d.wishes.push(text));
+    $("wishInput").value = ""; starFall();
+  } catch { alert("云端没连上，愿望没挂成功，稍后再试一次。"); }
+  wishBusy = false; $("wishBtn").textContent = "挂上去";
+}
+$("wishBtn").addEventListener("click", addWish);
+$("wishInput").addEventListener("keydown", e => { if(e.key === "Enter") addWish(); });
+
+/* ---------- 抽奖 ---------- */
+const prizes = [
+  "🎁 心想事成：接下来一整年，想要的都在路上",
+  "🍊 大吉大利：日子甜甜，事事顺心",
+  "☕ 暖心一杯：今天也有热气腾腾的小确幸",
+  "🌟 星光奖：你被好运悄悄选中了",
+  "🧣 平安奖：平平安安，健健康康",
+  "🍰 甜蜜奖：生活再多一点甜",
+  "🎄 圣诞奖：你的愿望正在派送中",
+  "💌 来信奖：会收到想听的那句话"
+];
+let drawing = false;
+$("drawBtn").addEventListener("click", () => {
+  if(drawing) return;
+  drawing = true;
+  const box = $("drawResult");
+  let n = 0;
+  const timer = setInterval(() => {
+    box.textContent = prizes[Math.floor(Math.random()*prizes.length)];
+    if(++n >= 14){
+      clearInterval(timer);
+      box.textContent = prizes[Math.floor(Math.random()*prizes.length)];
+      drawing = false;
+      starFall(); launchFirework();
+    }
+  }, 90);
+});
+
+/* ---------- 留言墙（共享云端，所有人可见） ---------- */
+const wall = $("wall");
+function renderWall(){
+  wall.innerHTML = "";
+  for(const m of shared.messages.slice(-12).reverse()){
+    const note = document.createElement("div");
+    note.className = "note";
+    const b = document.createElement("b"); b.textContent = m.name || "匿名";
+    note.appendChild(b);
+    note.appendChild(document.createTextNode(m.text || ""));
+    wall.appendChild(note);
+  }
+}
+let msgBusy = false;
+$("msgBtn").addEventListener("click", async () => {
+  const text = $("msgText").value.trim();
+  if(!text || msgBusy) return;
+  const name = $("msgName").value.trim() || "匿名";
+  msgBusy = true; $("msgBtn").textContent = "贴着呢…";
+  try {
+    await pushShared(d => d.messages.push({name, text}));
+    $("msgText").value = ""; starFall();
+  } catch { alert("云端没连上，留言没贴成功，稍后再试一次。"); }
+  msgBusy = false; $("msgBtn").textContent = "贴到墙上";
+});
+loadShared();                                   // 打开页面先拉一次大家的愿望和留言
+setInterval(() => { if(!document.hidden) loadShared(); }, 30000);   // 每 30 秒刷新一次
+
+/* ---------- 照片墙 ---------- */
+const photos = $("photos");
+function openPhoto(node){
+  const big = $("photoBig");
+  big.innerHTML = "";
+  big.appendChild(node);
+  openMask(photoMask);
+}
+photos.addEventListener("click", e => {
+  const fig = e.target.closest(".photo");
+  if(!fig) return;
+  const img = fig.querySelector("img");
+  if(img){
+    const copy = document.createElement("img");
+    copy.className = "big"; copy.src = img.src; copy.alt = "";
+    openPhoto(copy);
+  } else {
+    const scene = fig.querySelector(".scene").cloneNode(true);
+    scene.style.height = "300px"; scene.style.borderRadius = "14px";
+    scene.style.fontSize = "110px";
+    openPhoto(scene);
+  }
+});
+$("photoClose").addEventListener("click", () => closeMask(photoMask));
+photoMask.addEventListener("click", e => { if(e.target === photoMask) closeMask(photoMask); });
+/* 上传的照片压缩后保存在本设备，刷新后仍在（最多 12 张） */
+const PHOTO_KEY = "christmas-photos", MAX_SAVED = 12;
+let savedPhotos;
+try { savedPhotos = JSON.parse(localStorage.getItem(PHOTO_KEY)) || []; } catch { savedPhotos = []; }
+if(!Array.isArray(savedPhotos)) savedPhotos = [];
+function addSavedPhoto(src){
+  const fig = document.createElement("figure");
+  fig.className = "photo";
+  const img = document.createElement("img");
+  img.src = src; img.alt = "";
+  const cap = document.createElement("figcaption");
+  cap.textContent = "我的冬日";
+  fig.append(img, cap);
+  return fig;
+}
+[...savedPhotos].reverse().forEach(src => photos.prepend(addSavedPhoto(src)));   // 恢复之前贴的照片
+function savePhotos(){
+  try { localStorage.setItem(PHOTO_KEY, JSON.stringify(savedPhotos)); }
+  catch { alert("这台设备的存储空间满了，最早的照片可能无法保留。"); }
+}
+function compressImage(file, cb){
+  const img = new Image(), url = URL.createObjectURL(file);
+  img.onload = () => {
+    const k = Math.min(1, 800 / Math.max(img.width, img.height));   // 最长边缩到 800px
+    const c = document.createElement("canvas");
+    c.width = Math.round(img.width*k); c.height = Math.round(img.height*k);
+    const ctx = c.getContext("2d");
+    ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, c.width, c.height);
+    ctx.drawImage(img, 0, 0, c.width, c.height);
+    URL.revokeObjectURL(url);
+    cb(c.toDataURL("image/jpeg", .8));
+  };
+  img.onerror = () => URL.revokeObjectURL(url);
+  img.src = url;
+}
+$("photoInput").addEventListener("change", e => {
+  for(const file of e.target.files){
+    if(!file.type.startsWith("image/")) continue;
+    compressImage(file, src => {
+      photos.prepend(addSavedPhoto(src));
+      savedPhotos.unshift(src);
+      if(savedPhotos.length > MAX_SAVED) savedPhotos.length = MAX_SAVED;
+      savePhotos();
+    });
+  }
+  e.target.value = "";
+});
+
+/* ---------- 音乐：《Last Christmas》副歌，八音盒音色合成，无需联网 ---------- */
+const musicBtn = $("musicBtn");
+let musicOn = false, synthTimer = null, audioCtx = null, master = null;
+const BEAT = .55;                                   // 每拍约 0.55 秒
+/* 音高表（Hz） */
+const A2=110, B2=123.47, CS3=138.59, D3=146.83, E3=164.81, FS3=185, G3=196,
+      A3=220, B3=246.94, CS4=277.18, D4=293.66, E4=329.63, FS4=369.99, G4=392;
+/* 四句副歌，每句 8 拍：chord 是伴奏和弦，notes 是 [音高, 拍数]，0 表示休止 */
+const phrases = [
+  { chord:[D3,FS3,A3], notes:[[E4,1],[E4,1],[D4,.5],[A3,.5],[E4,1],[E4,.5],[FS4,.5],[D4,2],[0,1]] },
+  { chord:[B2,D3,FS3], notes:[[B3,.5],[B3,.5],[E4,1],[E4,.5],[FS4,.5],[D4,1.5],[0,.5],
+                              [B3,.5],[CS4,.5],[D4,.5],[CS4,.5],[B3,1]] },
+  { chord:[E3,G3,B3], notes:[[FS4,1],[E4,1],[B3,.5],[FS4,.5],[G4,.5],[FS4,.5],[E4,3],[0,1]] },
+  { chord:[A2,CS3,E3], notes:[[B3,.5],[CS4,.5],[D4,.5],[CS4,.5],[CS4,1],[D4,.5],[CS4,.5],[A3,3],[0,1]] }
+];
+function ensureAudio(){
+  if(audioCtx) return;
+  audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+  master = audioCtx.createGain(); master.gain.value = .8;
+  master.connect(audioCtx.destination);
+}
+function playNote(freq, t, dur, vol){
+  // 主音加一点很轻的泛音，接近八音盒的清脆音色
+  for(const [mul, v] of [[1, vol], [3, vol*.12]]){
+    const o = audioCtx.createOscillator(), g = audioCtx.createGain();
+    o.type = "sine"; o.frequency.value = freq*mul;
+    g.gain.setValueAtTime(0, t);
+    g.gain.linearRampToValueAtTime(v, t + .012);
+    g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+    o.connect(g).connect(master);
+    o.start(t); o.stop(t + dur + .05);
+  }
+}
+function startSynth(){
+  ensureAudio();
+  if(audioCtx.state === "suspended") audioCtx.resume();
+  master.gain.cancelScheduledValues(audioCtx.currentTime);
+  master.gain.setValueAtTime(.8, audioCtx.currentTime);
+  let p = 0, t = audioCtx.currentTime + .15;
+  const tick = () => {
+    if(!musicOn) return;
+    while(t < audioCtx.currentTime + .8){          // 提前排好接下来 0.8 秒
+      const ph = phrases[p % phrases.length];
+      for(const f of ph.chord){ playNote(f, t, 1.8, .05); playNote(f, t + 4*BEAT, 1.8, .05); }
+      let tt = t;
+      for(const [f, b] of ph.notes){
+        if(f) playNote(f, tt, Math.min(b*BEAT + .5, 1.6), .14);
+        tt += b*BEAT;
+      }
+      t = tt; p++;
+    }
+    synthTimer = setTimeout(tick, 250);
+  };
+  tick();
+}
+function stopSynth(){
+  clearTimeout(synthTimer); synthTimer = null;
+  if(audioCtx) master.gain.setTargetAtTime(0, audioCtx.currentTime, .06);
+}
+function setMusic(on){
+  musicOn = on;
+  musicBtn.textContent = on ? "❚❚" : "♪";
+  on ? startSynth() : stopSynth();
+}
+musicBtn.addEventListener("click", () => setMusic(!musicOn));
+
+/* ---------- 自动播放：浏览器允许就直接播；被拦截时，第一次触碰屏幕或按键后播放 ---------- */
+let gestureBound = false;
+function startOnFirstGesture(){
+  if(gestureBound || musicOn) return;
+  gestureBound = true;
+  const unbind = () => {
+    removeEventListener("pointerdown", h, true);
+    removeEventListener("touchstart", h, true);
+    removeEventListener("keydown", h, true);
+  };
+  const h = e => {
+    unbind();
+    // 点的是音乐按钮，交给按钮自己开关
+    if(e.target.closest && e.target.closest("#musicBtn")) return;
+    if(!musicOn) setMusic(true);
+  };
+  addEventListener("pointerdown", h, true);
+  addEventListener("touchstart", h, true);
+  addEventListener("keydown", h, true);
+}
+(function tryAutoplay(){
+  ensureAudio();
+  const p = audioCtx.resume();
+  if(p && p.catch) p.catch(startOnFirstGesture);
+  setTimeout(() => {
+    if(audioCtx.state === "running"){ if(!musicOn) setMusic(true); }
+    else if(!musicOn) startOnFirstGesture();
+  }, 300);
+})();
+
+/* ---------- 昼夜切换 ---------- */
+const themeBtn = $("themeBtn");
+themeBtn.addEventListener("click", () => {
+  const day = document.body.classList.toggle("day");
+  themeBtn.textContent = day ? "☾" : "☀";
+  snowColor = day ? snowDayColor : "rgba(247,240,223,.85)";
+});
+</script>
+</body>
+</html>
