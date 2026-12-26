@@ -82,6 +82,7 @@ whai-institute/
 | `photo-buildings-gallery.html` | **新增** 七栋主要建筑实景照片 22 张（多视角；官网原片+官方号体育馆补充） |
 | `other-buildings-gallery.html` | **新增** 校门与其他建筑续编 18 张（北门4/西南门2/风雨操场2/人文学部2/综合楼与文新园2/学术报告厅2/校训石3/学生公寓12栋1） |
 | `photo-location-index.csv` 等 | **新增** 实景图平面图定位记录：40张逐图编号表、对照说明、图例、官网34张对照 |
+| `文华取景素材-2026-12-26/` | 2026-12-26 实地取景素材：244 个文件（219 照片+25 视频）按 13 个区域打包的共享副本 zip，图片长边1920px、视频17个原文件+8个压缩副本，原图在涵涵电脑 |
 
 在线看图（GitHub Pages）：
 - https://xrf74488-hub.github.io/whai-institute/materials/plan-gallery.html
